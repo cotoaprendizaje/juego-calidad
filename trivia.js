@@ -104,7 +104,7 @@
       <h1 class="tv-q">${esc(p.q)}</h1>
       <ol class="tv-ops n${p.o.length}">${ops}</ol>
       ${rev ? `<p class="tv-dato"><span>${md(p.dato)}</span></p>` : `<p class="tv-resp" id="tv-resp">${total ? `${total} ${total === 1 ? 'respondió' : 'respondieron'}` : ' '}</p>${nota}`}
-    </div>`;
+      ${nota ? "" : miniQr()}</div>`;
   }
   /* LA PREGUNTA (celular) */
   function vistaCel(i, k, q, rev) {
@@ -126,13 +126,49 @@
       <div class="tv-bs">${ops}</div>${msg}</div>`;
   }
 
+
+  /* LA PORTADA y SUMATE (pantalla grande) y la espera (celular): sin puntos, con el diseño de la PPT */
+  const qrSvg = (() => { let h = null; return () => { if (h != null) return h; const u = C.sala && C.sala.publico; h = ''; try { if (u && typeof qrcode === 'function') { const q = qrcode(0, 'M'); q.addData(u); q.make(); h = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } } catch (e) { h = ''; } return h; }; })();
+  const urlCorta = () => ((C.sala && C.sala.publico) || '').replace(/^https?:\/\//, '').replace(/#publico$/, '');
+  function vistaPortada() {
+    return `<div class="tv-g tv-portada"><div class="tv-izq">
+      <p class="tv-n">Juego · Control de Calidad</p>
+      <h1 class="tv-tit">¿Cuánto sabés<br>de Calidad?</h1>
+      <div class="tv-anio">2026</div>
+      <p class="tv-sub">Capacitaciones · Auditorías · Inspecciones</p>
+      <div class="tv-datos"><div><b>${N}</b><span>preguntas</span></div><div><b>${SEG} s</b><span>para responder</span></div><div><b>3</b><span>puestos en el podio</span></div></div></div>
+      <div class="tv-der" aria-hidden="true">
+        <div class="tv-tile t1"><b>?</b><span>Respondé desde tu celular</span></div>
+        <div class="tv-tile t2"><i>A</i><i>B</i><i class="ok">C</i></div>
+        <div class="tv-tile t3"><u class="s2"></u><u class="s1"></u><u class="s3"></u></div></div></div>`;
+  }
+  function nombresConectados() { return Object.values(sala.nombres || {}).filter(Boolean).slice(-18); }
+  function vistaSumate() {
+    const n = sala.personas || 0, qr = qrSvg();
+    return `<div class="tv-g tv-sumate"><div class="tv-izq">
+      <p class="tv-n">Entrá al juego</p>
+      <h1 class="tv-tit">Escaneá<br>y sumate</h1>
+      <ol class="tv-pasos"><li><b>1</b>Escaneá el código con la cámara del celular</li><li><b>2</b>Elegí un apodo</li><li><b>3</b>Esperá la primera pregunta</li></ol>
+      <div class="tv-cont"><b>${n}</b><span>${n === 1 ? 'persona conectada' : 'personas conectadas'}</span></div>
+      <ul class="tv-chips">${nombresConectados().map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      <div class="tv-der"><div class="tv-qrbox">${qr ? `<div class="tv-qr-g">${qr}</div>` : '<p class="tv-vacio">Falta la dirección pública (sala.publico)</p>'}<p>${esc(urlCorta())}</p></div></div></div>`;
+  }
+  function vistaEspera() {
+    const m = yo(); let nom = (m && sala.nombres && sala.nombres[m]) || ''; if (!nom) { try { nom = localStorage.getItem('puntos-nombre') || ''; } catch (e) { /* */ } }
+    const n = sala.personas || 0;
+    return `<div class="tv-g tv-c tv-espera"><p class="tv-n">Calidad 2026</p><h1 class="tv-q">¡Ya estás adentro${nom ? ', ' + esc(nom) : ''}!</h1>
+      <div class="tv-cel-res bien"><b>${n}</b><span>${n === 1 ? 'persona conectada' : 'personas conectadas'}</span></div>
+      <p class="tv-msg">Mirá la pantalla grande. En cuanto empiece el juego, las preguntas aparecen acá.</p></div>`;
+  }
+  const miniQr = () => { const q = qrSvg(); return q ? `<div class="tv-miniqr" aria-hidden="true"><div>${q}</div><span>Sumate</span></div>` : ''; };
+
   /* EL RANKING */
   function vistaRanking(hasta, final) {
     const tab = tabla(hasta), top = tab.slice(0, 5), max = Math.max(1, top[0] ? top[0].puntos : 1);
     if (!top.length) return `<div class="tv-g tv-rank"><p class="tv-n">Ranking <small>después de la pregunta ${hasta + 1}</small></p><p class="tv-vacio">Todavía no hay puntos. ¡La próxima es la que cuenta!</p></div>`;
     return `<div class="tv-g tv-rank"><p class="tv-n">Ranking <small>después de la pregunta ${hasta + 1} de ${N}</small></p>
       <ol class="tv-lista">${top.map((x, j) => `<li style="--d:${j * 110}ms;--w:${Math.round(x.puntos / max * 100)}%">${medalla(j + 1)}<span class="nom">${esc(x.nombre)}</span><span class="bar"><i></i></span><b>${x.puntos}<small> pts</small></b></li>`).join('')}</ol>
-      <p class="tv-pie">${tab.length} ${tab.length === 1 ? 'persona juega' : 'personas juegan'} · quedan ${N - hasta - 1} preguntas</p></div>`;
+      <p class="tv-pie">${tab.length} ${tab.length === 1 ? 'persona juega' : 'personas juegan'} · quedan ${N - hasta - 1} preguntas</p>${miniQr()}</div>`;
   }
   function vistaRankingCel(hasta) {
     const tab = tabla(hasta), m = yo(), j = m ? tab.findIndex((x) => x.id === m) : -1, top = tab.slice(0, 5);
@@ -163,7 +199,7 @@
   function firma(i, k, t) {
     const q = t.tipo === 'pregunta' ? t.n : t.tipo === 'ranking' ? t.hasta : N - 1, m = yo();
     const r = t.tipo === 'pregunta' ? Object.keys(respDe(q)).length + ':' + JSON.stringify(Object.values(respDe(q)).map((v) => v && v.op)) : JSON.stringify(tabla(q).slice(0, 8).map((x) => [x.id, x.puntos]));
-    return [i, k, r, m, !!sala.vivo, tocable(), sala.personas, !!(mias[q] || local[q]), t.tipo === 'pregunta' && k === 0 ? resta() > 0 : 1].join('|');
+    return [i, k, r, m, !!sala.vivo, tocable(), sala.personas, Object.keys(sala.nombres || {}).length, !!(mias[q] || local[q]), t.tipo === 'pregunta' && k === 0 ? resta() > 0 : 1].join('|');
   }
   function dibujar() {
     const { i, k } = M.actual(), t = infoDe(i);
@@ -171,7 +207,9 @@
     arrancar(i, k);
     const f = firma(i, k, t); if (f === sig) return; sig = f;
     let h;
-    if (t.tipo === 'pregunta') h = PUBLICO ? vistaCel(i, k, t.n, k >= 1) : vistaPregunta(i, k, t.n, k >= 1);
+    if (t.tipo === 'portada') h = PUBLICO ? vistaEspera() : vistaPortada();
+    else if (t.tipo === 'sumate') h = PUBLICO ? vistaEspera() : vistaSumate();
+    else if (t.tipo === 'pregunta') h = PUBLICO ? vistaCel(i, k, t.n, k >= 1) : vistaPregunta(i, k, t.n, k >= 1);
     else if (t.tipo === 'ranking') h = PUBLICO ? vistaRankingCel(t.hasta) : vistaRanking(t.hasta);
     else h = PUBLICO ? vistaPodioCel() : vistaPodio();
     raiz.innerHTML = h; raiz.hidden = false; raiz.className = entro ? 'nuevo' : ''; entro = false;

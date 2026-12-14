@@ -9,9 +9,12 @@ body.esc-papel #fondo{background:#fff!important}
 .telon[style*="rgb(255, 255, 255)"]{background:#fff!important}
 body .orbe,body .grano,body .vineta,body #halo{display:none!important}
 body .en-vivo #banda .vivo,#banda .vivo{background:var(--r)!important}
-body #lienzo{filter:hue-rotate(158deg) saturate(1.5) brightness(1.1)}
-body #banda{background:var(--k)!important;color:#fff}
-body #banda .barra{background:var(--r)!important}
+body #lienzo,body #img-juego{display:none!important}
+:root{--banda:3.6vh}
+body #banda{background:transparent!important;color:#fff;pointer-events:none;justify-content:flex-end;padding:0 calc(2.2vw + 9vh) 0 0}
+body #banda .sig,body #banda .fo{display:none!important}
+body #banda .barra{background:var(--r)!important;top:auto;bottom:0;height:.7vh}
+body.esc-papel #banda{color:var(--k)}
 /* textos del motor (portada y Sumate) con la tipografía y el rojo de la PPT */
 body #escenario .titulo,body #escenario .contador,body #escenario .bajada,body #escenario .qr p{font-family:var(--tv-f)}
 body #escenario .titulo{font-weight:700;letter-spacing:-.02em;line-height:1.05}
@@ -24,8 +27,9 @@ body.publico #unirse input{background:var(--k);border-color:var(--r);color:#fff}
 body.publico #unirse button{background:var(--r);color:#fff}
 .estado-sala{color:#B9B9C2}
 /* el logo, abajo a la derecha, como en la PPT */
-body:not(.publico)::after{content:'';position:fixed;right:2.2vw;bottom:calc(var(--banda,8vh) + 5vh);width:min(6.4vh,3.6vw);aspect-ratio:139/133;background:url(img/somos-coto.png) center/contain no-repeat;z-index:13;pointer-events:none}
+body:not(.publico)::after{content:'';position:fixed;right:2.2vw;bottom:1.6vh;width:min(6.4vh,3.6vw);aspect-ratio:139/133;background:url(img/somos-coto.png) center/contain no-repeat;z-index:13;pointer-events:none}
 body.tv-fin::after{bottom:2.4vh}
+body #banda .vivo{margin-bottom:.2vh}
 
 #tv{position:fixed;left:0;right:0;top:0;bottom:var(--banda,8vh);z-index:12;color:var(--k);font-family:var(--tv-f);pointer-events:none;display:flex}
 #tv[hidden]{display:none}
@@ -34,8 +38,6 @@ body.tv-fin::after{bottom:2.4vh}
 #tv.nuevo .tv-g{animation:tvEntra .55s var(--entra,cubic-bezier(.16,1,.3,1)) both}
 @keyframes tvEntra{from{opacity:0;transform:translateY(2.4vh)}}
 body.tv-on #escenario .panel,body.tv-on .qr,body.tv-on #qrfijo{visibility:hidden}
-body.tv-on #lienzo{opacity:0}
-body.tv-fin #lienzo{opacity:.5}
 /* la etiqueta roja de cada pantalla: «PREGUNTA 3 DE 7» */
 .tv-n{font-weight:700;font-size:min(2.1vh,1.15vw);letter-spacing:.34em;text-transform:uppercase;color:var(--r);display:flex;align-items:baseline;gap:.5em}
 .tv-n b{font-weight:700}
@@ -142,3 +144,52 @@ body.tv-cel #banda,body.tv-cel::after{display:none!important}
 .tv-c .tv-lista li.yo .tv-pos{background:var(--k);color:#fff}
 .tv-tu{text-align:center;font-size:17px}
 @media (orientation:portrait){body:not(.publico) .tv-g{padding:5vh 6vw 2vh}.tv-ops,.tv-ops.n4{grid-template-columns:1fr}.tv-q{font-size:min(4.4vh,7vw)}.tv-op{font-size:min(3vh,5vw);padding:2vh 4vw}}
+
+/* ── portada y Sumate (oscuras, como la portada de la PPT) ── */
+.tv-portada,.tv-sumate{flex-direction:row;align-items:center;gap:4vw;color:#fff;padding:6vh 6vw 6vh}
+body.tv-on .tv-portada,body.tv-on .tv-sumate{min-height:0}
+.tv-izq{flex:1.05;display:flex;flex-direction:column;gap:2.2vh;min-width:0}
+.tv-der{flex:1;display:grid;gap:1.6vw;min-width:0}
+.tv-tit{font-weight:700;font-size:min(8.4vh,4.7vw);line-height:1.04;letter-spacing:-.025em}
+.tv-anio{font-weight:700;font-size:min(27vh,15vw);line-height:.86;letter-spacing:-.05em;color:var(--r);margin-left:-.03em}
+.tv-sub{font-size:min(3vh,1.7vw);color:#B9B9C2}
+.tv-datos{display:flex;gap:3.4vw;margin-top:1.4vh}
+.tv-datos b{display:block;font-size:min(5vh,2.8vw);font-weight:700}
+.tv-datos span{font-size:min(2.2vh,1.2vw);color:#B9B9C2;line-height:1.3}
+/* los tres cuadros de la derecha (en lugar de las fotos) */
+.tv-portada .tv-der{grid-template-columns:1.1fr 1fr;grid-template-rows:1fr 1fr;height:min(62vh,38vw)}
+.tv-tile{border-radius:2.6vh;background:#26262C;display:flex;flex-direction:column;justify-content:flex-end;padding:2.4vh 1.8vw;gap:1vh;overflow:hidden}
+.tv-tile.t1{grid-row:1/3;background:var(--r)}
+.tv-tile.t1 b{font-size:min(30vh,17vw);line-height:.8;font-weight:700}
+.tv-tile.t1 span{font-size:min(2.8vh,1.6vw);font-weight:700;line-height:1.2}
+.tv-tile.t2{flex-direction:row;align-items:center;justify-content:center;gap:1vw}
+.tv-tile.t2 i{font-style:normal;display:grid;place-items:center;width:min(9vh,5vw);aspect-ratio:1;border-radius:50%;background:#3A3A42;font-weight:700;font-size:min(4.2vh,2.4vw)}
+.tv-tile.t2 i.ok{background:var(--g)}
+.tv-tile.t3{flex-direction:row;align-items:flex-end;justify-content:center;gap:.8vw;padding-bottom:0}
+.tv-tile.t3 u{display:block;width:26%;background:#fff;border-radius:.8vh .8vh 0 0}
+.tv-tile.t3 .s1{height:78%;background:var(--r)}.tv-tile.t3 .s2{height:56%}.tv-tile.t3 .s3{height:40%;background:#6B6B75}
+.tv-sumate .tv-tit{font-size:min(9vh,5vw)}
+.tv-pasos{list-style:none;display:grid;gap:1.6vh;margin-top:.6vh}
+.tv-pasos li{display:flex;align-items:center;gap:1vw;font-size:min(3vh,1.7vw);color:#E4E4EA}
+.tv-pasos b{display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:var(--r);color:#fff;font-size:.9em;flex:none}
+.tv-cont{display:flex;align-items:baseline;gap:1vw;margin-top:1.4vh}
+.tv-cont b{font-size:min(15vh,8.4vw);line-height:.85;font-weight:700;color:var(--r);font-variant-numeric:tabular-nums}
+.tv-cont span{font-size:min(2.6vh,1.45vw);letter-spacing:.2em;text-transform:uppercase;color:#B9B9C2}
+.tv-chips{list-style:none;display:flex;flex-wrap:wrap;gap:.8vh .6vw;max-height:12vh;overflow:hidden}
+.tv-chips li{background:#26262C;border-radius:99px;padding:.7vh 1.1vw;font-size:min(2.3vh,1.3vw);animation:tvEntra .5s both}
+.tv-sumate .tv-der{place-items:center}
+.tv-qrbox{background:#fff;color:var(--k);border-radius:3vh;padding:3vh 2.4vw;display:grid;gap:2vh;justify-items:center}
+.tv-qr-g{width:min(46vh,26vw);aspect-ratio:1}
+.tv-qr-g svg{width:100%;height:100%;display:block}
+.tv-qrbox p{font-weight:700;font-size:min(2.2vh,1.25vw);text-align:center;word-break:break-all;max-width:22em}
+/* el QR chico para quien llega tarde, en las preguntas y los rankings */
+.tv-miniqr{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--banda,3.6vh) + 1.2vh);display:flex;align-items:center;gap:.8vw;font-size:min(2vh,1.1vw);font-weight:700;color:var(--t2);pointer-events:none}
+.tv-miniqr div{width:min(9vh,5vw);aspect-ratio:1;background:#fff;padding:.5vh}
+.tv-miniqr svg{width:100%;height:100%;display:block}
+.tv-preg .tv-dato{margin-bottom:2vh}
+.tv-preg.rev .tv-miniqr{display:none}
+.tv-espera{justify-content:center}
+.tv-espera .tv-q{font-size:clamp(26px,8vw,38px)}
+@media (orientation:portrait){body:not(.publico) .tv-portada,body:not(.publico) .tv-sumate{flex-direction:column;align-items:stretch}}
+/* la pastilla «En vivo» (solo la ve quien presenta) a la izquierda del logo, sin pisarlo */
+body #banda .vivo{position:fixed;right:calc(2.2vw + 9vh);bottom:2.4vh;margin:0}

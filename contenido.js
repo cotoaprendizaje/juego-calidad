@@ -30,13 +30,11 @@ const RANKING_CADA = 3;     // ranking parcial después de cada tantas preguntas
 
 /* ── LAS PANTALLAS ─────────────────────────────────────────────────────────── */
 const pantallas = [
-  { nombre: 'Portada', escena: 'noche', tag: 'Resumen anual 2026', forma: { tipo: 'nube', c: '#0096D2' },
-    titulo: 'Calidad 2026: __¿cuánto sabés?__',
-    bajada: 'Siete preguntas sobre el año: capacitaciones, auditorías e inspecciones. Respondé desde tu celular: acertar suma, y acertar primero suma más.',
+  { nombre: 'Portada', escena: 'noche', tag: 'Juego · Control de Calidad', forma: { tipo: 'fondo' }, trivia: { tipo: 'portada' },
+    titulo: '¿Cuánto sabés de Calidad?',
     nota: 'Presentar el juego en 20 segundos: 7 preguntas, 20 segundos cada una, suma más quien responde rápido. Después, la pantalla «Sumate».' },
-  { nombre: 'Sumate', escena: 'noche', tipo: 'sumate', tag: 'Entrá al juego', forma: { tipo: 'publico' }, sinZona: false,
-    titulo: 'Sumate desde __tu celular.__',
-    bajada: 'Escaneá el código, elegí un apodo y esperá la primera pregunta. Cada persona que entra es un punto más.',
+  { nombre: 'Sumate', escena: 'noche', tipo: 'sumate', tag: 'Entrá al juego', forma: { tipo: 'fondo' }, trivia: { tipo: 'sumate' },
+    titulo: 'Escaneá y sumate',
     nota: 'Dar 30 a 45 segundos para que escaneen. Mirar el contador: cuando estén los que se esperan, avanzar.' }
 ];
 PREGUNTAS.forEach((p, j) => {
