@@ -1,0 +1,144 @@
+/* trivia.css — estilos de la trivia (propios de esta presentación; el motor no se toca).
+   Diseño de «Destacados y relevantes 2026» (RESUMEN_2026_moderno.pdf): fondo oscuro #17171B, rojo #D7261E, blanco,
+   gris claro #F2F2F4, Arial en negrita y el logo Somos COTO. Pantallas de contenido en blanco; portada, Sumate y podio en oscuro. */
+:root{--k:#17171B;--r:#D7261E;--g:#2EA05A;--gc:#F2F2F4;--t2:#6B6B75;--rosa:#FBE3E1;--tv-f:Arial,'Helvetica Neue',Helvetica,'Liberation Sans',sans-serif}
+/* el fondo y el telón, en los colores de la PPT (el motor trae los de Aprendizaje) */
+body.esc-noche #fondo{background:var(--k)!important}
+body.esc-papel #fondo{background:#fff!important}
+.telon[style*="rgb(30, 45, 70)"]{background:var(--k)!important}
+.telon[style*="rgb(255, 255, 255)"]{background:#fff!important}
+body .orbe,body .grano,body .vineta,body #halo{display:none!important}
+body .en-vivo #banda .vivo,#banda .vivo{background:var(--r)!important}
+body #lienzo{filter:hue-rotate(158deg) saturate(1.5) brightness(1.1)}
+body #banda{background:var(--k)!important;color:#fff}
+body #banda .barra{background:var(--r)!important}
+/* textos del motor (portada y Sumate) con la tipografía y el rojo de la PPT */
+body #escenario .titulo,body #escenario .contador,body #escenario .bajada,body #escenario .qr p{font-family:var(--tv-f)}
+body #escenario .titulo{font-weight:700;letter-spacing:-.02em;line-height:1.05}
+body #escenario .titulo em{color:var(--r);font-style:normal}
+body #escenario .tag{background:none!important;color:var(--r);padding:0;letter-spacing:.32em;font-weight:700}
+body #escenario .bajada{color:#B9B9C2}
+body #escenario .contador{font-weight:700}
+body.publico #unirse{background:var(--k)}
+body.publico #unirse input{background:var(--k);border-color:var(--r);color:#fff}
+body.publico #unirse button{background:var(--r);color:#fff}
+.estado-sala{color:#B9B9C2}
+/* el logo, abajo a la derecha, como en la PPT */
+body:not(.publico)::after{content:'';position:fixed;right:2.2vw;bottom:calc(var(--banda,8vh) + 5vh);width:min(6.4vh,3.6vw);aspect-ratio:139/133;background:url(img/somos-coto.png) center/contain no-repeat;z-index:13;pointer-events:none}
+body.tv-fin::after{bottom:2.4vh}
+
+#tv{position:fixed;left:0;right:0;top:0;bottom:var(--banda,8vh);z-index:12;color:var(--k);font-family:var(--tv-f);pointer-events:none;display:flex}
+#tv[hidden]{display:none}
+#tv *{user-select:none}
+.tv-g{flex:1;display:flex;flex-direction:column;padding:5.5vh 6vw 3vh;gap:2.6vh;min-width:0;pointer-events:auto}
+#tv.nuevo .tv-g{animation:tvEntra .55s var(--entra,cubic-bezier(.16,1,.3,1)) both}
+@keyframes tvEntra{from{opacity:0;transform:translateY(2.4vh)}}
+body.tv-on #escenario .panel,body.tv-on .qr,body.tv-on #qrfijo{visibility:hidden}
+body.tv-on #lienzo{opacity:0}
+body.tv-fin #lienzo{opacity:.5}
+/* la etiqueta roja de cada pantalla: «PREGUNTA 3 DE 7» */
+.tv-n{font-weight:700;font-size:min(2.1vh,1.15vw);letter-spacing:.34em;text-transform:uppercase;color:var(--r);display:flex;align-items:baseline;gap:.5em}
+.tv-n b{font-weight:700}
+.tv-n small{font-size:1em;font-weight:700;color:var(--r)}
+.tv-cab{display:flex;align-items:center;justify-content:space-between;gap:2vw}
+.tv-q{font-weight:700;font-size:min(6.6vh,3.8vw);line-height:1.08;letter-spacing:-.02em;text-wrap:balance;max-width:24em}
+.tv-ops{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:2vh 1.6vw;margin-top:1vh}
+.tv-ops.n4{grid-template-columns:1fr 1fr}
+.tv-op{position:relative;display:flex;align-items:center;gap:.8em;padding:3.2vh 1.5vw;font-size:min(4.6vh,2.6vw);font-weight:700;line-height:1.15;background:var(--gc);border-radius:2vh;transition:opacity .5s,background .5s,color .5s,transform .5s var(--rebota,cubic-bezier(.2,1.25,.3,1));overflow:hidden}
+.tv-op .l{display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--r);color:#fff;font-size:.6em;flex:none}
+.tv-op[data-op]{cursor:pointer}
+.tv-op[data-op]:hover{background:#E6E6EA}
+.tv-op.mia{box-shadow:inset 0 0 0 .5vh var(--k)}
+.tv-op .v{position:absolute;left:0;right:0;bottom:0;height:.8vh;background:rgba(0,0,0,.08)}
+.tv-op .v i{display:block;height:100%;width:var(--w);background:var(--r);transition:width .9s .3s}
+.tv-op .v b{position:absolute;right:1.2vw;bottom:1.4vh;font-size:.45em;color:var(--t2)}
+.tv-preg.rev .tv-op.mal{opacity:.38}
+.tv-preg.rev .tv-op.bien{background:var(--g);color:#fff;transform:scale(1.03)}
+.tv-preg.rev .tv-op.bien .l{background:#fff;color:var(--g)}
+.tv-preg.rev .tv-op.bien .v{background:rgba(255,255,255,.3)}.tv-preg.rev .tv-op.bien .v i{background:#fff}.tv-preg.rev .tv-op.bien .v b{color:#fff}
+.tv-dato{margin-top:auto;font-size:min(3.3vh,1.85vw);line-height:1.4;max-width:46em;padding:2.4vh 2vw;background:var(--k);color:#fff;border-radius:2vh}
+.tv-dato b{color:#fff;border-bottom:.4vh solid var(--r)}
+.tv-res{font-size:min(2.8vh,1.55vw);color:var(--t2)}
+.tv-res b{font-size:1.6em;color:var(--k)}
+.tv-resp{font-size:min(2.6vh,1.45vw);color:var(--t2);min-height:1.2em;margin-top:auto}
+.tv-nota{font-size:min(2.3vh,1.3vw);color:var(--k);background:var(--rosa);padding:1.2vh 1.4vw;align-self:flex-start;border-radius:1.2vh}
+.tv-reloj{position:relative;width:min(12vh,7vw);aspect-ratio:1;flex:none}
+.tv-reloj svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tv-reloj circle{fill:none;stroke-width:3.4}
+.tv-reloj .f{stroke:var(--gc)}
+.tv-reloj .a{stroke:var(--r);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--resta,0)}
+.tv-reloj b{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:min(5.6vh,3.2vw);font-variant-numeric:tabular-nums}
+#tv.urge .tv-reloj b{color:var(--r);animation:tvLate 1s infinite}
+@keyframes tvLate{50%{transform:scale(1.14)}}
+/* el ranking: barras rojas sobre blanco, como el gráfico de la PPT */
+.tv-rank .tv-q{font-size:min(6vh,3.4vw)}
+.tv-rank .tv-n small{color:var(--t2)}
+.tv-lista{list-style:none;display:grid;gap:2vh;margin-top:2vh;width:100%}
+.tv-lista li{display:flex;align-items:center;gap:1.4vw;font-size:min(4vh,2.2vw);animation:tvSalta .7s var(--rebota,cubic-bezier(.2,1.25,.3,1)) both;animation-delay:var(--d,0ms)}
+@keyframes tvSalta{from{opacity:0;transform:translateX(-4vw)}}
+.tv-lista .nom{flex:0 0 9em;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv-lista .bar{flex:1;height:3.4vh;background:var(--gc);border-radius:.8vh;overflow:hidden}
+.tv-lista .bar i{display:block;height:100%;width:var(--w);background:var(--r);border-radius:.8vh;animation:tvBarra 1s .3s cubic-bezier(.16,1,.3,1) both}
+@keyframes tvBarra{from{width:0}}
+.tv-lista b{font-weight:700;font-size:1.15em;min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums}
+.tv-lista b small{font-size:.5em;color:var(--t2);font-weight:400}
+.tv-pos{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--gc);font-weight:700;font-size:.9em;flex:none}
+.tv-pos.p1{background:var(--r);color:#fff}.tv-pos.p2{background:var(--k);color:#fff}.tv-pos.p3{background:#8E8E96;color:#fff}
+.tv-pie{margin-top:auto;font-size:min(2.5vh,1.4vw);color:var(--t2)}
+.tv-vacio{font-size:min(4vh,2.2vw);color:var(--t2)}
+/* el podio (oscuro y limpio: solo los tres) */
+.tv-podio{align-items:center;text-align:center;color:#fff}
+.tv-podio .tv-pie{color:#B9B9C2}
+.tv-podio .tv-q{max-width:none}
+.tv-cols{list-style:none;display:flex;align-items:flex-end;justify-content:center;gap:1.6vw;flex:1;width:min(80vw,1100px);margin-top:1vh}
+.tv-cols li{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1vh;animation:tvSube 1s var(--d,0ms) cubic-bezier(.16,1,.3,1) both}
+@keyframes tvSube{from{opacity:0;transform:translateY(12vh)}}
+.tv-cols .nom{font-weight:700;font-size:min(5vh,2.8vw);line-height:1.05;overflow-wrap:anywhere}
+.tv-cols .pts{font-weight:700;font-size:min(4vh,2.2vw);color:#B9B9C2}
+.tv-cols .pts small{font-size:.5em;font-weight:400}
+.tv-cols .pie{width:100%;display:grid;place-items:center;font-weight:700;font-size:min(9vh,5vw);background:#26262C;color:#fff;border-radius:1.6vh 1.6vh 0 0;padding:1.6vh 0}
+.tv-cols .c1 .pie{height:min(32vh,19vw);background:var(--r)}
+.tv-cols .c2 .pie{height:min(23vh,13vw);background:#fff;color:var(--k)}
+.tv-cols .c3 .pie{height:min(17vh,10vw);background:#3A3A42}
+.tv-cols .pie .tv-pos{background:transparent;color:inherit;width:auto;height:auto;font-size:1em}
+.tv-cols .c1 .nom{font-size:min(6.6vh,3.8vw)}
+body.tv-fin #banda,body.tv-fin #qrfijo{display:none}
+body.tv-fin #tv{bottom:0}
+/* ── el celular (oscuro, como la portada) ── */
+body.tv-cel #tv{bottom:0;overflow:auto;pointer-events:auto;background:var(--k);color:#fff}
+body.tv-cel #banda,body.tv-cel::after{display:none!important}
+.tv-c{padding:max(46px,env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px));gap:14px;max-width:560px;margin:0 auto;width:100%}
+.tv-c .tv-hud{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.tv-c .tv-hud>div{background:#26262C;padding:8px 10px;border-radius:12px}
+.tv-c .tv-hud small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#B9B9C2}
+.tv-c .tv-hud b{font-weight:700;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tv-c .tv-hud em{font-style:normal;font-size:.6em;color:#B9B9C2}
+.tv-barra{height:8px;background:#26262C;border-radius:8px;overflow:hidden}
+.tv-barra i{display:block;height:100%;background:var(--r);border-radius:8px;transition:width .15s linear}
+.tv-c .tv-q{font-size:clamp(21px,6vw,30px);line-height:1.15;color:#fff}
+.tv-bs{display:grid;gap:10px}
+.tv-b{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;text-align:left;font:700 19px/1.2 Arial,sans-serif;color:#fff;background:#26262C;border:2px solid #3A3A42;border-radius:14px;cursor:pointer}
+.tv-b i{display:grid;place-items:center;font-style:normal;font-size:15px;width:30px;height:30px;border-radius:50%;background:var(--r);flex:none}
+.tv-b:active:not(:disabled){background:#3A3A42}
+.tv-b:disabled{cursor:default}
+.tv-b.mia{background:#fff;color:var(--k);border-color:#fff}
+.tv-b.off{opacity:.4}
+.tv-b.bien{background:var(--g);color:#fff;border-color:var(--g);opacity:1}.tv-b.bien i{background:#fff;color:var(--g)}
+.tv-b.mal{background:var(--r);border-color:var(--r);opacity:1}.tv-b.mal i{background:#fff;color:var(--r)}
+.tv-msg{font-size:15px;color:#B9B9C2;text-align:center;line-height:1.35}
+.tv-msg.ok{color:#fff;font-weight:700}
+.tv-cel-res{display:grid;gap:2px;padding:12px 14px;border-radius:14px;background:var(--r);color:#fff}
+.tv-cel-res.bien{background:var(--g)}
+.tv-cel-res b{font-size:26px}
+.tv-cel-res span{font-size:15px}
+.tv-c .tv-dato{font-size:16px;padding:12px 14px;background:#26262C;margin-top:0}
+.tv-c .tv-n{font-size:12px}
+.tv-c .tv-n small{color:#B9B9C2}
+.tv-c .tv-lista li{font-size:18px;gap:10px}
+.tv-c .tv-lista li.yo{background:#fff;color:var(--k);border-radius:12px;padding:6px 8px;margin:0 -8px}
+.tv-c .tv-lista .nom{flex:1}
+.tv-c .tv-lista b small{color:inherit}
+.tv-c .tv-pos{background:#3A3A42;color:#fff}.tv-c .tv-pos.p1{background:var(--r)}
+.tv-c .tv-lista li.yo .tv-pos{background:var(--k);color:#fff}
+.tv-tu{text-align:center;font-size:17px}
+@media (orientation:portrait){body:not(.publico) .tv-g{padding:5vh 6vw 2vh}.tv-ops,.tv-ops.n4{grid-template-columns:1fr}.tv-q{font-size:min(4.4vh,7vw)}.tv-op{font-size:min(3vh,5vw);padding:2vh 4vw}}
