@@ -78,8 +78,8 @@ window.PUNTOS = {
 /* la trivia (módulo propio de esta carpeta): se carga después del motor */
 (function () {
   const ok = () => {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'trivia.css'; document.head.appendChild(l);
-    const s = document.createElement('script'); s.src = 'trivia.js'; document.body.appendChild(s);
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'trivia.css?v=1797262924'; document.head.appendChild(l);
+    const s = document.createElement('script'); s.src = 'trivia.js?v=1797262924'; document.body.appendChild(s);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ok); else ok();
 })();
