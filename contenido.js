@@ -52,7 +52,7 @@ pantallas.push({ nombre: 'Podio', escena: 'noche', tag: 'Podio', forma: { tipo: 
 window.PUNTOS = {
   titulo: 'Calidad 2026: ¿cuánto sabés?',
   archivo: 'juego-calidad',
-  marca: 'Control de Calidad · Somos COTO',
+  marca: 'Control de Calidad',
   fuente: 'Control de Calidad',
   duracion: 10,
   trivia: { preguntas: PREGUNTAS, segundos: SEGUNDOS, rankingCada: RANKING_CADA },

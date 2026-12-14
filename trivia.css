@@ -271,3 +271,29 @@ body.tv-cel #banda{display:none!important}
 .tv-rep{margin-top:.5vh}
 .tv-preg .tv-ops{margin-top:3vh}
 body:not(.publico):not(.tv-cel) .tv-op{padding:7vh 1.7vw;font-size:min(5.4vh,3vw)}
+
+/* ── el índice (panel lateral) y la barra de navegación, con la línea de la PPT ── */
+#indice{background:rgba(10,10,13,.6)!important;backdrop-filter:blur(6px)}
+#indice .ix-panel{width:min(420px,92vw)!important;background:#17171B!important;border-left:.3vh solid #2A2A31;box-shadow:-3vh 0 8vh rgba(0,0,0,.5)!important;position:relative;overflow:hidden;font-family:var(--tv-f)}
+#indice .ix-panel::before{content:'';position:absolute;right:-30%;top:-14%;width:80%;aspect-ratio:1;border-radius:50%;background:#D7261E;filter:blur(9vh);opacity:.28;pointer-events:none}
+#indice .ix-panel>*{position:relative}
+#indice .ix-cab{padding:28px 24px 18px!important;border-bottom:1px solid #26262C}
+#indice .ix-cab .tag{background:none!important;padding:0!important;margin:0;color:#D7261E!important;font:700 13px Arial,sans-serif!important;letter-spacing:.34em!important;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+#indice .ix-cab .tag::before{content:'';width:9px;height:9px;border-radius:50%;background:#D7261E;box-shadow:0 0 0 4px rgba(215,38,30,.25)}
+#indice .ix-x{background:#26262C!important;color:#fff!important;font:400 24px/1 Arial!important;transition:background .2s,transform .2s}
+#indice .ix-x:hover{background:#D7261E!important;transform:rotate(90deg)}
+#indice .ix-lista{padding:14px 14px 28px!important;display:grid;gap:4px;align-content:start}
+#indice .ix-lista button{font:700 16px/1.25 Arial,sans-serif!important;color:#C9C9D1!important;padding:12px 14px!important;border-radius:12px!important;gap:14px!important;align-items:center!important;transition:background .2s,color .2s,transform .2s}
+#indice .ix-lista button:hover{background:#26262C!important;color:#fff!important;transform:translateX(4px)}
+#indice .ix-n{font:700 12px Arial,sans-serif!important;color:#6B6B75!important;min-width:26px!important;letter-spacing:.08em}
+#indice li.ya-aqui button{background:linear-gradient(90deg,#D7261E,#B01E17)!important;color:#fff!important;box-shadow:0 1vh 2.4vh rgba(215,38,30,.35)}
+#indice li.ya-aqui .ix-n{color:#fff!important}
+#indice em{background:#2EA05A!important}
+#menu{background:rgba(23,23,27,.92)!important;box-shadow:0 1.4vh 4vh rgba(0,0,0,.45),inset 0 0 0 1px #2A2A31!important;backdrop-filter:blur(14px)!important;padding:6px!important;gap:2px!important}
+#menu button{font:700 13px Arial,sans-serif!important;letter-spacing:.06em;color:#E4E4EA!important;transition:background .2s,transform .15s}
+#menu button:hover:not(:disabled){background:#2A2A31!important;color:#fff!important}
+#menu button:active:not(:disabled){transform:scale(.94)}
+#menu button.on{background:#D7261E!important;color:#fff!important}
+#menu .m-ind{background:#26262C!important;padding:0 14px 0 12px!important}
+#menu .m-ind:hover{background:#D7261E!important}
+#menu .m-cont{font:700 14px Arial,sans-serif!important;color:#fff!important;min-width:72px!important;letter-spacing:.1em}
