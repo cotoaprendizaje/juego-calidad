@@ -27,6 +27,7 @@ const PREGUNTAS = [
 
 const SEGUNDOS = 20;        // tiempo por pregunta
 const RANKING_CADA = 3;     // ranking parcial después de cada tantas preguntas (y el podio al final)
+const PREMIOS = 7;           // los primeros N de la tabla tienen premio: se resaltan en el ranking
 
 /* ── LAS PANTALLAS ─────────────────────────────────────────────────────────── */
 const pantallas = [
@@ -35,7 +36,10 @@ const pantallas = [
     nota: 'Presentar el juego en 20 segundos: 7 preguntas, 20 segundos cada una, suma más quien responde rápido. Después, la pantalla «Sumate».' },
   { nombre: 'Sumate', escena: 'noche', tipo: 'sumate', tag: 'Entrá al juego', forma: { tipo: 'fondo' }, trivia: { tipo: 'sumate' },
     titulo: 'Escaneá y sumate',
-    nota: 'Dar 30 a 45 segundos para que escaneen. Mirar el contador: cuando estén los que se esperan, avanzar.' }
+    nota: 'Dar 30 a 45 segundos para que escaneen. Mirar el contador: cuando estén los que se esperan, avanzar.' },
+  { nombre: '¿Listos?', escena: 'noche', tag: 'Por empezar', forma: { tipo: 'fondo' }, trivia: { tipo: 'listo' },
+    titulo: '¿Listos?',
+    nota: 'Una pausa antes de la primera pregunta: recordar las reglas y tocar «Empezar» (o la flecha) cuando la sala esté lista.' }
 ];
 PREGUNTAS.forEach((p, j) => {
   pantallas.push({ nombre: `Pregunta ${j + 1}`, escena: 'papel', tag: `Pregunta ${j + 1} de ${PREGUNTAS.length}`, forma: { tipo: 'fondo' },
@@ -47,7 +51,10 @@ PREGUNTAS.forEach((p, j) => {
   }
 });
 pantallas.push({ nombre: 'Podio', escena: 'noche', tag: 'Podio', forma: { tipo: 'fondo' }, parte: false,
-  trivia: { tipo: 'podio' }, nota: 'Podio final. Aplauso, y de acá se pasa directo a la PowerPoint (B pone la pantalla en negro).' });
+  trivia: { tipo: 'podio' }, nota: 'Podio final. Aplauso, y después la tabla completa con los que tienen premio.' });
+pantallas.push({ nombre: 'Tabla final', escena: 'papel', tag: 'Tabla final', forma: { tipo: 'fondo' }, parte: false,
+  trivia: { tipo: 'ranking', hasta: PREGUNTAS.length - 1, fin: true },
+  nota: `Todos los que jugaron; resaltados, los ${PREMIOS} primeros (premio). De acá se pasa a la PowerPoint (B pone la pantalla en negro).` });
 
 window.PUNTOS = {
   titulo: 'Calidad 2026: ¿cuánto sabés?',
@@ -55,7 +62,7 @@ window.PUNTOS = {
   marca: 'Control de Calidad',
   fuente: 'Control de Calidad',
   duracion: 10,
-  trivia: { preguntas: PREGUNTAS, segundos: SEGUNDOS, rankingCada: RANKING_CADA },
+  trivia: { preguntas: PREGUNTAS, segundos: SEGUNDOS, rankingCada: RANKING_CADA, premios: PREMIOS },
   /* LA SALA EN VIVO: falta el Firebase con un id de sala propio (ver GUIA-SALA.md). Sin eso el juego anda igual:
      la pantalla grande juega sola («Probar el juego acá») y, en una computadora, pestañas del mismo navegador hacen de celulares.
      `publico`: la dirección pública con #publico (GitHub Pages), recién cuando se publique; sin ella no sale el QR. */

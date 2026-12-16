@@ -68,6 +68,9 @@
     root.querySelectorAll('[data-n]').forEach((el) => { const fin = +el.dataset.n, t0 = performance.now(), dur = 900;
       const f = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(fin * e); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
   }
+  try { if (localStorage.getItem('tv-liviano') === '1') document.body.classList.add('liviano'); } catch (e) { /* */ }
+  addEventListener('keydown', (e) => { if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey && !/input|textarea/i.test((e.target && e.target.tagName) || '')) {
+    const on = document.body.classList.toggle('liviano'); try { localStorage.setItem('tv-liviano', on ? '1' : '0'); } catch (x) { /* */ } } });
   let snd = false, ac = null;
   addEventListener('keydown', (e) => { if (e.key === 's' || e.key === 'S') { snd = !snd; if (snd && !ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (x) { ac = null; } } if (ac && ac.resume) ac.resume(); } });
   function tono(f, t0, dur, vol, tipo) { if (!snd || !ac) return; const t = ac.currentTime + t0, o = ac.createOscillator(), g = ac.createGain(); o.type = tipo || 'sine'; o.frequency.setValueAtTime(f, t);
@@ -84,23 +87,37 @@
   function arrancar(i, k) {
     const c = i + '.' + k; if (c === clave) return; clave = c; entro = true;
     const q = abierta(i, k);
-    if (q != null && PUBLICO) { const g = leer('t0', {}); if (!g[q]) { g[q] = Date.now(); guardar('t0', g); } t0 = g[q]; } else t0 = Date.now();
+    /* en el celular, el reloj sobrevive a una recarga (misma pantalla), pero si la presentadora se fue a otra diapositiva y volvió, la pregunta se reabre con tiempo nuevo */
+    const antes = leer('clave', ''); guardar('clave', c);
+    if (q != null && PUBLICO) { const g = leer('t0', {}); if (!g[q] || (antes && antes !== c)) { g[q] = Date.now(); guardar('t0', g); } t0 = g[q]; } else t0 = Date.now();
   }
   const resta = () => Math.max(0, SEG - (Date.now() - t0) / 1000);
 
   /* ── el DOM ── */
   const raiz = document.createElement('div'); raiz.id = 'tv'; raiz.hidden = true;
   raiz.addEventListener('click', (e) => {
+    if (e.target.closest('[data-empezar]')) { e.stopPropagation(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', code: 'ArrowRight', bubbles: true })); return; }   /* como la flecha: el motor avanza y avisa a los celulares */
     const b = e.target.closest('[data-op]'); if (!b) return;
     e.stopPropagation(); responder(+b.dataset.op);
   });
-  ['pointerdown', 'pointerup', 'touchstart', 'touchend'].forEach((t) => raiz.addEventListener(t, (e) => { if (e.target.closest('[data-op]')) e.stopPropagation(); }));
+  ['pointerdown', 'pointerup', 'touchstart', 'touchend'].forEach((t) => raiz.addEventListener(t, (e) => { if (e.target.closest('[data-op],[data-empezar]')) e.stopPropagation(); }));
   document.body.appendChild(raiz);
   document.body.classList.toggle('tv-cel', PUBLICO);
 
+  /* con Firebase la respuesta viaja con el tiempo de este módulo (el del motor no se reinicia si la presentadora reabre la pregunta) */
+  function enviar(q, op, dt) {
+    try {
+      if (C.sala && C.sala.firebase) {
+        const app = firebase.app('puntos'), u = app.auth().currentUser;
+        if (u) { let nom = (sala.nombres && sala.nombres[u.uid]) || ''; if (!nom) { try { nom = localStorage.getItem('puntos-nombre') || ''; } catch (e) { /* */ } }
+          app.database().ref('salas/' + (C.sala.id || window.PUNTOS.archivo).replace(/[^a-z0-9-]/gi, '-') + '/respuestas/r' + q + '/' + u.uid).set({ op, dt, nombre: nom }).catch(() => {}); return; }
+      }
+    } catch (e) { /* cae al envío del motor */ }
+    sala.responder(q, op);
+  }
   function responder(op) {
     const { i, k } = M.actual(), q = abierta(i, k); if (q == null || resta() <= 0) return;
-    if (PUBLICO) { if (mias[q] || respDe(q)[yo()]) return; mias[q] = { op, dt: Date.now() - t0 }; guardar('mias', mias); sala.responder(q, op); vibrar(25); }
+    if (PUBLICO) { if (mias[q] || respDe(q)[yo()]) return; mias[q] = { op, dt: Date.now() - t0 }; guardar('mias', mias); enviar(q, op, mias[q].dt); vibrar(25); }
     else { if (!tocable() || local[q]) return; local[q] = { op, dt: Date.now() - t0 }; guardar('local', local); }
     sig = ''; dibujar();
   }
@@ -183,50 +200,85 @@
       <ul class="tv-chips">${nombresConectados().map((x) => `<li>${av(x, 'xs')}${esc(x)}</li>`).join('')}</ul></div>
       <div class="tv-der"><div class="tv-qrbox">${qr ? `<div class="tv-qr-g">${qr}</div>` : '<p class="tv-vacio">Falta la dirección pública (sala.publico)</p>'}<p>${esc(urlCorta())}</p></div></div></div>`;
   }
-  function vistaEspera() {
+  /* diagnóstico del celular: si la base no acepta el apodo, lo dice en pantalla (el motor falla en silencio) */
+  let diag = '', diagT = 0;
+  function chequear(nom) {
+    const t = Date.now(); if (t - diagT < 4000 || !nom) return; diagT = t;
+    try {
+      const app = firebase.app('puntos'), u = app.auth().currentUser; if (!u) { diag = 'no hay sesión anónima'; return; }
+      const r = app.database().ref('salas/' + (window.PUNTOS.sala.id) + '/publico/' + u.uid);
+      r.once('value').then((s) => { if (s.exists()) { diag = ''; return; }
+        return r.set({ nombre: nom, t: firebase.database.ServerValue.TIMESTAMP }).then(() => { diag = ''; try { r.onDisconnect().remove(); } catch (e) { /* */ } }); })
+        .catch((e) => { diag = 'la base rechazó el apodo (' + ((e && e.code) || (e && e.message) || 'error') + ')'; });
+    } catch (e) { /* sin Firebase: no hay nada que chequear */ }
+  }
+  function vistaEspera(yaCasi) {
     const m = yo(); let nom = (m && sala.nombres && sala.nombres[m]) || ''; if (!nom) { try { nom = localStorage.getItem('puntos-nombre') || ''; } catch (e) { /* */ } }
-    const n = sala.personas || 0;
+    const n = sala.personas || 0; chequear(nom);
     return `<div class="tv-g tv-c tv-espera"><p class="tv-n">Calidad 2026</p>${nom ? av(nom, 'xl') : ''}<h1 class="tv-q">¡Ya estás adentro${nom ? ', ' + esc(nom) : ''}!</h1>
       <div class="tv-cel-res bien"><b>${n}</b><span>${n === 1 ? 'persona conectada' : 'personas conectadas'}</span></div>
-      <p class="tv-msg">Mirá la pantalla grande. En cuanto empiece el juego, las preguntas aparecen acá.</p></div>`;
+      ${diag ? `<p class="tv-aviso">⚠ ${esc(diag)}</p>` : ''}<p class="tv-msg${yaCasi ? ' ok' : ''}">${yaCasi ? '¡Ya empieza! Tené el celular a mano: la primera pregunta aparece acá.' : 'Mirá la pantalla grande. En cuanto empiece el juego, las preguntas aparecen acá.'}</p></div>`;
   }
   const miniQr = () => { const q = qrSvg(); return q ? `<div class="tv-miniqr" aria-hidden="true"><div>${q}</div><span>Sumate<br><small>${esc(urlCorta())}</small></span></div>` : ''; };
 
   /* EL RANKING */
-  function vistaRanking(hasta) {
-    const tab = tabla(hasta), top = tab.slice(0, 5), max = Math.max(1, top[0] ? top[0].puntos : 1);
-    const antes = hasta - (T.rankingCada || 3) >= 0 ? tabla(hasta - (T.rankingCada || 3)) : null;
-    const tit = `<p class="tv-n">Ranking <small>después de la pregunta ${hasta + 1} de ${N}</small></p>`;
+  const PREMIOS = T.premios || 7;
+  const PREMIO = '<svg class="trofeo" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0zM7 5H4v1.5A3.5 3.5 0 0 0 7.5 10M17 5h3v1.5A3.5 3.5 0 0 1 16.5 10M12 12v4M8.5 20h7M9.5 16h5v4h-5z"/></svg>';
+  function vistaRanking(hasta, fin) {
+    const tab = tabla(hasta), top = tab.slice(0, PREMIOS), resto = tab.slice(PREMIOS), max = Math.max(1, top[0] ? top[0].puntos : 1);
+    const antes = !fin && hasta - (T.rankingCada || 3) >= 0 ? tabla(hasta - (T.rankingCada || 3)) : null;
+    const tit = fin ? `<p class="tv-n">Resultado final <small>· ${tab.length} ${tab.length === 1 ? 'persona' : 'personas'}</small></p>`
+      : `<p class="tv-n">Ranking <small>después de la pregunta ${hasta + 1} de ${N}</small></p>`;
     if (!top.length) return `<div class="tv-g tv-rank"><div class="tv-bg"></div>${tit}<p class="tv-vacio">Todavía no hay puntos. ¡La próxima es la que cuenta!</p></div>`;
     const delta = (x, j) => { if (!antes) return ''; const a = antes.findIndex((y) => y.id === x.id); if (a < 0) return '<span class="dl nuevo">nuevo</span>'; const d = a - j; return d > 0 ? `<span class="dl up">▲ ${d}</span>` : d < 0 ? `<span class="dl dn">▼ ${-d}</span>` : '<span class="dl">=</span>'; };
-    return `<div class="tv-g tv-rank"><div class="tv-bg"></div>${tit}<h1 class="tv-q">Así va la <em>tabla</em></h1>
-      <ol class="tv-lista">${top.map((x, j) => `<li style="--d:${j * 120}ms;--w:${Math.round(x.puntos / max * 100)}%">${medalla(j + 1)}${av(x.nombre)}<span class="nom">${esc(x.nombre)}</span><span class="bar"><i></i></span><b><span data-n="${x.puntos}">${x.puntos}</span><small> pts</small></b>${delta(x, j)}</li>`).join('')}</ol>
-      <p class="tv-pie">${tab.length} ${tab.length === 1 ? 'persona juega' : 'personas juegan'} · quedan ${N - hasta - 1} preguntas</p>${miniQr()}</div>`;
+    /* el resto, en columnas que se achican según cuántos son, para que entren todos sin scroll */
+    const n = resto.length, cols = n <= 10 ? 1 : n <= 24 ? 2 : n <= 45 ? 3 : 4, filas = Math.ceil(n / cols) || 1, rh = Math.min(5.6, 60 / filas);
+    return `<div class="tv-g tv-rank${fin ? ' fin' : ''}"><div class="tv-bg"></div><div class="tv-cab"><div>${tit}<h1 class="tv-q">${fin ? 'Tabla <em>final</em>' : 'Así va la <em>tabla</em>'}</h1></div>
+        <p class="tv-premio-tag">${PREMIO}<span>${fin ? 'Ganan premio' : 'Zona de premio'}<b>los ${PREMIOS} primeros</b></span></p></div>
+      <div class="tv-rk${n ? '' : ' solo'}">
+        <ol class="tv-lista p7">${top.map((x, j) => `<li style="--d:${j * 90}ms;--w:${Math.round(x.puntos / max * 100)}%">${medalla(j + 1)}${av(x.nombre)}<span class="nom">${esc(x.nombre)}</span><span class="bar"><i></i></span><b><span data-n="${x.puntos}">${x.puntos}</span><small> pts</small></b>${delta(x, j)}</li>`).join('')}</ol>
+        ${n ? `<ol class="tv-todos" start="${PREMIOS + 1}" style="--cols:${cols};--rh:${rh.toFixed(2)}vh">${resto.map((x, j) => `<li><span class="p">${PREMIOS + j + 1}</span><span class="nom">${esc(x.nombre)}</span><b>${x.puntos}</b></li>`).join('')}</ol>` : ''}
+      </div>
+      <p class="tv-pie">${tab.length} ${tab.length === 1 ? 'persona juega' : 'personas juegan'}${fin ? ' · ¡Gracias por jugar!' : ` · quedan ${N - hasta - 1} preguntas`}</p>${fin ? '' : miniQr()}</div>`;
   }
-  function vistaRankingCel(hasta) {
-    const tab = tabla(hasta), m = yo(), j = m ? tab.findIndex((x) => x.id === m) : -1, top = tab.slice(0, 5);
-    return `<div class="tv-g tv-c tv-rank"><div class="tv-hud"><div><small>Tu lugar</small><b>${j >= 0 ? j + 1 + '°' : '–'}</b></div><div><small>Puntos</small><b>${j >= 0 ? tab[j].puntos : 0}</b></div></div>
-      <p class="tv-n">Ranking <small>tras la pregunta ${hasta + 1}</small></p>
-      <ol class="tv-lista">${top.map((x, n) => `<li class="${x.id === m ? 'yo' : ''}" style="--d:${n * 90}ms">${medalla(n + 1)}<span class="nom">${esc(x.nombre)}</span><b>${x.puntos}</b></li>`).join('')}</ol>
-      ${j >= 5 ? `<p class="tv-tu">Vos: <b>${j + 1}°</b> · ${tab[j].puntos} pts</p>` : ''}<p class="tv-msg">Mirá la pantalla grande. Sigue el juego.</p></div>`;
+  function vistaRankingCel(hasta, fin) {
+    const tab = tabla(hasta), m = yo(), j = m ? tab.findIndex((x) => x.id === m) : -1, top = tab.slice(0, PREMIOS);
+    const falta = j >= PREMIOS && tab[PREMIOS - 1] ? tab[PREMIOS - 1].puntos - tab[j].puntos + 1 : 0;
+    const msg = j < 0 ? '' : j < PREMIOS ? `<p class="tv-zona">${PREMIO}${fin ? '¡Ganaste un premio!' : '¡Estás en zona de premio!'}</p>`
+      : fin ? '' : `<p class="tv-tu">Te faltan <b>${falta} pts</b> para entrar en los ${PREMIOS} primeros</p>`;
+    return `<div class="tv-g tv-c tv-rank"><div class="tv-hud"><div><small>Tu lugar</small><b>${j >= 0 ? j + 1 + '°' : '–'}</b><em> de ${tab.length}</em></div><div><small>Puntos</small><b>${j >= 0 ? tab[j].puntos : 0}</b></div></div>
+      ${msg}<p class="tv-n">${fin ? 'Tabla final' : `Ranking <small>tras la pregunta ${hasta + 1}</small>`}</p>
+      <ol class="tv-lista">${top.map((x, n) => `<li class="premio${x.id === m ? ' yo' : ''}">${medalla(n + 1)}<span class="nom">${esc(x.nombre)}</span><b>${x.puntos}</b></li>`).join('')}${j >= PREMIOS ? `<li class="yo">${medalla(j + 1)}<span class="nom">${esc(tab[j].nombre)}</span><b>${tab[j].puntos}</b></li>` : ''}</ol>
+      <p class="tv-msg">${fin ? 'Gracias por jugar. Ya sigue la presentación.' : 'Mirá la pantalla grande. Sigue el juego.'}</p></div>`;
+  }
+  /* ¿LISTOS? (entre el QR y la primera pregunta: el juego no arranca de golpe) */
+  function vistaListo() {
+    const n = sala.personas || 0;
+    return `<div class="tv-g tv-listo"><div class="tv-bg"><u class="g1"></u><u class="g2"></u></div>
+      <p class="tv-n">Todo listo</p>
+      <h1 class="tv-tit">¿Listos para<br>jugar?</h1>
+      <ul class="tv-reglas"><li><b>${N}</b><span>preguntas</span></li><li><b>${SEG}s</b><span>para cada una</span></li><li><b>+</b><span>rápido, más puntos</span></li><li><b>${PREMIOS}</b><span>premios</span></li></ul>
+      <button type="button" class="tv-empezar" data-empezar>Empezar</button>
+      <p class="tv-cuantos"><b>${n}</b> ${n === 1 ? 'persona conectada' : 'personas conectadas'}</p></div>`;
   }
   /* EL PODIO */
   const CORONA = '<svg class="corona" viewBox="0 0 48 32" aria-hidden="true"><path d="M3 28V8l11 9 10-14 10 14 11-9v20z"/></svg>';
   function vistaPodio() {
-    const tab = tabla(N - 1), top = tab.slice(0, 3);
+    const tab = tabla(N - 1), top = tab.slice(0, 3), resto = tab.slice(3, PREMIOS);
     if (!top.length) return '<div class="tv-g tv-podio"><div class="tv-bg"></div><h1 class="tv-q">¡Gracias por jugar!</h1><p class="tv-vacio">Esta vez nadie sumó puntos.</p></div>';
     const orden = [1, 0, 2].filter((n) => top[n]);   // 2.º, 1.º, 3.º
     return `<div class="tv-g tv-podio"><div class="tv-bg"><u class="g1"></u></div><p class="tv-n">Podio final</p>
       <ol class="tv-cols">${orden.map((n) => `<li class="c${n + 1}" style="--d:${[2, 1, 0][n] * 900 + 300}ms">${n === 0 ? CORONA : ''}${av(top[n].nombre, n === 0 ? 'xl' : 'lg')}<span class="nom">${esc(top[n].nombre)}</span><b class="pts"><span data-n="${top[n].puntos}">${top[n].puntos}</span><small> pts</small></b><span class="pie">${medalla(n + 1)}</span></li>`).join('')}</ol>
+      ${resto.length ? `<ol class="tv-resto">${resto.map((x, n) => `<li style="--d:${3300 + n * 250}ms">${medalla(n + 4)}${av(x.nombre)}<span class="nom">${esc(x.nombre)}</span><b>${x.puntos}<small> pts</small></b></li>`).join('')}</ol>` : ''}
       <p class="tv-pie">${top[0].aciertos} de ${N} aciertos para ${esc(top[0].nombre)} · ¡Gracias por jugar!</p></div>`;
   }
   function vistaPodioCel() {
-    const tab = tabla(N - 1), m = yo(), j = m ? tab.findIndex((x) => x.id === m) : -1, top = tab.slice(0, 3);
+    const tab = tabla(N - 1), m = yo(), j = m ? tab.findIndex((x) => x.id === m) : -1, top = tab.slice(0, PREMIOS);
     const rep = P.map((_, q) => { const v = m && respDe(q)[m]; return `<i class="${v && puntosDe(q, v) ? 'ok' : 'no'}">${q + 1}</i>`; }).join('');
     return `<div class="tv-g tv-c tv-podio"><p class="tv-n">Terminó el juego</p>
-      <div class="tv-cel-res ${j >= 0 && j < 3 ? 'bien' : ''}"><b>${j >= 0 ? `Quedaste ${j + 1}°` : 'Gracias por jugar'}</b><span>${j >= 0 ? `${tab[j].puntos} puntos · ${tab[j].aciertos} de ${N} aciertos` : 'No llegaste a responder.'}</span></div>
+      <div class="tv-cel-res ${j >= 0 && j < PREMIOS ? 'bien' : ''}"><b>${j >= 0 ? `Quedaste ${j + 1}°` : 'Gracias por jugar'}</b><span>${j >= 0 ? `${tab[j].puntos} puntos · ${tab[j].aciertos} de ${N} aciertos` : 'No llegaste a responder.'}</span></div>
       <div class="tv-rep" aria-label="Tus respuestas">${rep}</div>
-      <ol class="tv-lista">${top.map((x, n) => `<li class="${x.id === m ? 'yo' : ''}">${medalla(n + 1)}<span class="nom">${esc(x.nombre)}</span><b>${x.puntos}</b></li>`).join('')}</ol>
+      <ol class="tv-lista">${top.map((x, n) => `<li class="${x.id === m ? 'yo' : ''}">${medalla(n + 1)}<span class="nom">${esc(x.nombre)}</span><b>${x.puntos}</b></li>`).join('')}${j >= PREMIOS ? `<li class="yo">${medalla(j + 1)}<span class="nom">${esc(tab[j].nombre)}</span><b>${tab[j].puntos}</b></li>` : ''}</ol>
       <p class="tv-msg">Mirá la pantalla grande: ya sigue la presentación.</p></div>`;
   }
 
@@ -234,8 +286,8 @@
   let sig = '', ult = null, ultAnim = '', ultTick = -1;
   function firma(i, k, t) {
     const q = t.tipo === 'pregunta' ? t.n : t.tipo === 'ranking' ? t.hasta : N - 1, m = yo();
-    const r = t.tipo === 'pregunta' ? Object.keys(respDe(q)).length + ':' + JSON.stringify(Object.values(respDe(q)).map((v) => v && v.op)) : JSON.stringify(tabla(q).slice(0, 8).map((x) => [x.id, x.puntos]));
-    return [i, k, r, m, !!sala.vivo, tocable(), sala.personas, Object.keys(sala.nombres || {}).length, !!(mias[q] || local[q]), t.tipo === 'pregunta' && k === 0 ? resta() > 0 : 1].join('|');
+    const r = t.tipo === 'pregunta' ? Object.keys(respDe(q)).length + ':' + JSON.stringify(Object.values(respDe(q)).map((v) => v && v.op)) : JSON.stringify(tabla(q).map((x) => [x.id, x.puntos]));
+    return [i, k, r, m, !!sala.vivo, tocable(), sala.personas, Object.keys(sala.nombres || {}).length, !!(mias[q] || local[q]), diag, t.tipo === 'pregunta' && k === 0 ? resta() > 0 : 1].join('|');
   }
   function dibujar() {
     const { i, k } = M.actual(), t = infoDe(i);
@@ -245,8 +297,9 @@
     let h;
     if (t.tipo === 'portada') h = PUBLICO ? vistaEspera() : vistaPortada();
     else if (t.tipo === 'sumate') h = PUBLICO ? vistaEspera() : vistaSumate();
+    else if (t.tipo === 'listo') h = PUBLICO ? vistaEspera(true) : vistaListo();
     else if (t.tipo === 'pregunta') h = PUBLICO ? vistaCel(i, k, t.n, k >= 1) : vistaPregunta(i, k, t.n, k >= 1);
-    else if (t.tipo === 'ranking') h = PUBLICO ? vistaRankingCel(t.hasta) : vistaRanking(t.hasta);
+    else if (t.tipo === 'ranking') h = PUBLICO ? vistaRankingCel(t.hasta, t.fin) : vistaRanking(t.hasta, t.fin);
     else h = PUBLICO ? vistaPodioCel() : vistaPodio();
     const nuevo = entro; raiz.innerHTML = h; raiz.hidden = false; raiz.className = nuevo ? 'nuevo' : ''; entro = false;
     document.body.classList.add('tv-on'); document.body.classList.toggle('tv-fin', t.tipo === 'podio');

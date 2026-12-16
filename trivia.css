@@ -55,7 +55,8 @@ body.tv-on #escenario .panel,body.tv-on .qr,body.tv-on #qrfijo{visibility:hidden
 .tv-wm{position:absolute!important;right:3vw;top:14vh;z-index:0!important;font-weight:700;font-size:min(46vh,26vw);line-height:.8;letter-spacing:-.06em;color:#F3F3F5;pointer-events:none}
 .tv-timebar{position:absolute!important;left:0;right:0;top:0;height:1.1vh;background:var(--gc);z-index:2!important}
 .tv-timebar i{display:block;height:100%;background:var(--r);transition:width .15s linear;border-radius:0 1vh 1vh 0}
-#tv.urge .tv-timebar i{animation:tvLate .8s infinite}
+#tv.urge .tv-timebar i{animation:tvParpa .8s infinite}
+@keyframes tvParpa{50%{opacity:.45}}
 .tv-ops{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:2.4vh 1.8vw;margin-top:1.4vh}
 .tv-ops.n4{grid-template-columns:1fr 1fr}
 .tv-op{position:relative;display:flex;align-items:center;gap:.8em;padding:4.2vh 1.7vw;font-size:min(4.8vh,2.7vw);font-weight:700;line-height:1.15;background:#fff;border-radius:2.2vh;box-shadow:0 .4vh 0 #E4E4E8,0 1.6vh 3.4vh rgba(23,23,27,.08);transition:opacity .5s,background .5s,color .5s,transform .6s var(--rebota,cubic-bezier(.2,1.25,.3,1));overflow:hidden}
@@ -297,3 +298,78 @@ body:not(.publico):not(.tv-cel) .tv-op{padding:7vh 1.7vw;font-size:min(5.4vh,3vw
 #menu .m-ind{background:#26262C!important;padding:0 14px 0 12px!important}
 #menu .m-ind:hover{background:#D7261E!important}
 #menu .m-cont{font:700 14px Arial,sans-serif!important;color:#fff!important;min-width:72px!important;letter-spacing:.1em}
+
+.tv-aviso{background:#D7261E;color:#fff;font-weight:700;font-size:14px;line-height:1.3;padding:10px 14px;border-radius:12px;text-align:center}
+
+/* podio de los premiados: los tres primeros en columnas y del 4.º en adelante en una fila */
+.tv-podio .tv-cols{margin-top:0}
+.tv-podio .tv-cols .c1 .pie{height:min(22vh,13vw)}.tv-podio .tv-cols .c2 .pie{height:min(15vh,9vw)}.tv-podio .tv-cols .c3 .pie{height:min(10vh,6vw)}
+.tv-podio .tv-cols .pie{font-size:min(7vh,4vw);padding:1vh 0}
+.tv-podio .tv-cols .nom{font-size:min(4vh,2.3vw)}.tv-podio .tv-cols .c1 .nom{font-size:min(5.4vh,3.1vw)}
+.tv-podio .corona{width:min(7vh,4vw)}
+.tv-resto{list-style:none;display:flex;gap:1.4vw;width:min(84vw,1200px);justify-content:center}
+.tv-resto li{flex:1;display:flex;align-items:center;gap:.9vw;background:#26262C;color:#fff;border-radius:2vh;padding:1.4vh 1.2vw;font-size:min(3vh,1.7vw);animation:tvSube 1s var(--d,0ms) cubic-bezier(.16,1,.3,1) both;min-width:0}
+.tv-resto .nom{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.tv-resto b{font-variant-numeric:tabular-nums}.tv-resto b small{font-size:.55em;color:#B9B9C2;font-weight:400}
+.tv-resto .tv-pos{background:#3A3A42;color:#fff}
+.tv-podio .tv-pie{margin-top:0}
+
+/* ── ¿Listos? (entre el QR y la primera pregunta) ── */
+.tv-listo{align-items:center;justify-content:center;text-align:center;color:#fff;gap:3.4vh}
+.tv-listo .tv-n{justify-content:center}
+.tv-listo .tv-tit{font-size:min(12vh,7vw);line-height:1}
+.tv-reglas{list-style:none;display:flex;gap:1.4vw;flex-wrap:wrap;justify-content:center}
+.tv-reglas li{display:grid;justify-items:center;gap:.4vh;background:#26262C;border-radius:2vh;padding:1.8vh 2vw;min-width:10vw}
+.tv-reglas b{font-size:min(5.4vh,3vw);color:var(--r);line-height:1}
+.tv-reglas span{font-size:min(2.2vh,1.25vw);color:#C9C9D1}
+.tv-empezar{pointer-events:auto;cursor:pointer;border:0;border-radius:99px;background:var(--r);color:#fff;font:700 min(5vh,2.8vw)/1 Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;padding:3vh 6vw;box-shadow:0 0 0 0 rgba(215,38,30,.6),0 2vh 5vh rgba(215,38,30,.45);animation:tvLlama 2s ease-out infinite;transition:transform .15s,background .2s}
+.tv-empezar:hover{background:#F0392F;transform:scale(1.04)}
+.tv-empezar:active{transform:scale(.97)}
+@keyframes tvLlama{0%{box-shadow:0 0 0 0 rgba(215,38,30,.6),0 2vh 5vh rgba(215,38,30,.45)}80%,100%{box-shadow:0 0 0 3vh rgba(215,38,30,0),0 2vh 5vh rgba(215,38,30,.45)}}
+.tv-cuantos{font-size:min(2.6vh,1.45vw);color:#B9B9C2}
+.tv-cuantos b{color:#fff;font-size:1.5em}
+
+/* ── ranking: los 7 con premio resaltados y el resto en columnas ── */
+.tv-rank .tv-cab{align-items:flex-end}
+.tv-premio-tag{display:flex;align-items:center;gap:1vw;background:var(--k);color:#fff;border-radius:2vh;padding:1.4vh 1.6vw;font-size:min(2vh,1.1vw);letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+.tv-premio-tag span{display:grid;gap:.3vh}
+.tv-premio-tag b{font-size:1.5em;letter-spacing:0;text-transform:none;color:#fff}
+.trofeo{width:min(5vh,2.8vw);height:min(5vh,2.8vw);fill:none;stroke:#F2A900;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tv-rk{flex:1;min-height:0;display:grid;grid-template-columns:1.2fr 1fr;gap:2.4vw;align-items:start}
+.tv-rk.solo{grid-template-columns:1fr}
+.tv-lista.p7{gap:1vh;margin-top:0;padding:1.4vh;border-radius:2.4vh;background:linear-gradient(180deg,#FDEDEC,#FFF6F5);box-shadow:inset 0 0 0 .35vh var(--r)}
+.tv-lista.p7 li{font-size:min(2.9vh,1.6vw);padding:.9vh 1vw;gap:.9vw}
+.tv-lista.p7 li:first-child{box-shadow:0 .3vh 0 #E4E4E8,0 1.2vh 2.8vh rgba(23,23,27,.07)}
+.tv-lista.p7 .bar{height:1.8vh}
+.tv-lista.p7 .tv-pos{background:var(--r);color:#fff}
+.tv-lista.p7 li:nth-child(n+4) .tv-pos{background:#B01E17}
+.tv-todos{list-style:none;columns:var(--cols);column-gap:1.4vw;font-size:calc(var(--rh) * .52)}
+.tv-todos li{break-inside:avoid;display:flex;align-items:center;gap:.7vw;height:var(--rh);padding:0 .8vw;border-bottom:1px solid #ECECEF;color:#4A4A52}
+.tv-todos .p{min-width:2.2em;font-weight:700;color:var(--t2);font-variant-numeric:tabular-nums}
+.tv-todos .nom{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv-todos b{font-variant-numeric:tabular-nums;color:var(--k)}
+#tv.nuevo .tv-todos{animation:tvEntra .8s .9s both}
+.tv-zona{display:flex;align-items:center;gap:10px;justify-content:center;background:#F2A900;color:var(--k);font-weight:700;font-size:17px;border-radius:14px;padding:10px 14px}
+.tv-zona .trofeo{stroke:var(--k);width:24px;height:24px}
+.tv-c .tv-lista li.premio{box-shadow:inset 3px 0 0 #F2A900}
+.tv-c .tv-hud em{font-size:.5em}
+
+/* ── las animaciones de entrada corren una sola vez: si la pantalla se redibuja (llega una respuesta), no se repiten ── */
+#tv:not(.nuevo) :is(.tv-lista li,.tv-chips li,.tv-dato,.tv-op .v i,.tv-op .chk,.tv-preg.rev .tv-op.bien,.tv-cel-res,.tv-cols li,.tv-resto li,.tv-tile.t3 u,.tv-b,.tv-b .chk,.tv-todos){animation:none!important}
+
+/* ── fondo del motor: queda tapado por el juego, así que no se pinta ── */
+body.tv-on .orbe,body.tv-on #halo,body.tv-on .grano{display:none!important}
+
+/* ── modo liviano (computadoras con pocos recursos): lo pone el motor si la máquina va lenta, ?liviano en la dirección o la tecla L ── */
+body.liviano .tv-bg u,body.liviano #tv-confeti,body.liviano .tv-cinta{display:none!important}
+body.liviano #tv *,body.liviano #tv *::before,body.liviano #tv *::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important;filter:none!important}
+body.liviano #tv .tv-op,body.liviano #tv .tv-lista li,body.liviano #tv .tv-dato,body.liviano #tv .tv-empezar{box-shadow:none!important}
+body.liviano #indice,body.liviano #menu{backdrop-filter:none!important}
+body.liviano .tv-podio>.tv-bg,body.liviano .tv-preg>.tv-bg,body.liviano .tv-rank>.tv-bg{background:none!important}
+/* podio de 7: del 4.º en adelante, número a la izquierda y nombre arriba de los puntos (entran 4 tarjetas sin cortar) */
+.tv-resto{width:min(88vw,1500px)}
+.tv-resto .av{display:none}
+.tv-resto li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:1vw;row-gap:.2vh;padding:1.2vh 1.2vw}
+.tv-resto .tv-pos{grid-row:1/3}
+.tv-resto .nom{font-size:min(3vh,1.7vw);line-height:1.1}
+.tv-resto b{font-size:min(2.6vh,1.5vw);color:#E4E4EA;text-align:left}
