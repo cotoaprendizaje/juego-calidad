@@ -373,3 +373,19 @@ body.liviano .tv-podio>.tv-bg,body.liviano .tv-preg>.tv-bg,body.liviano .tv-rank
 .tv-resto .tv-pos{grid-row:1/3}
 .tv-resto .nom{font-size:min(3vh,1.7vw);line-height:1.1}
 .tv-resto b{font-size:min(2.6vh,1.5vw);color:#E4E4EA;text-align:left}
+.tv-c.tv-podio .tv-lista .nom{text-align:left}
+
+/* ── el panel de la tecla U (id de la computadora): oscuro y legible, con la línea de la PPT ── */
+#id-compu{box-shadow:0 0 0 100vmax rgba(10,10,13,.6),0 0 0 1px #2A2A31!important;background:#17171B!important;color:#fff!important;font:16px/1.45 Arial,sans-serif!important;padding:30px 32px!important;border-radius:22px!important;width:min(640px,92vw)}
+#id-compu::before{content:'Tecla U · Presentadoras';display:block;font:700 12px Arial,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#D7261E;margin-bottom:10px}
+#id-compu b{font-size:24px;font-weight:700;color:#fff}
+#id-compu small{font-size:15px;color:#C9C9D1}
+#id-compu code{background:#26262C!important;color:#fff!important;font:700 20px/1.3 ui-monospace,Consolas,monospace!important;letter-spacing:.04em;padding:14px 16px!important;border-radius:12px!important;margin:16px 0 18px!important;border:1px dashed #4A4A52}
+#id-compu button{font:700 15px Arial,sans-serif!important;padding:13px 18px!important;border-radius:12px!important;margin:6px 8px 0 0!important;opacity:1!important;transition:background .2s,transform .15s}
+#id-compu button:active{transform:scale(.97)}
+#id-compu #copiar-id{background:#D7261E!important;color:#fff!important}
+#id-compu #copiar-id:hover{background:#F0392F!important}
+#id-compu #limpiar{background:#26262C!important;color:#fff!important;box-shadow:inset 0 0 0 1px #4A4A52}
+#id-compu #limpiar:hover{background:#3A3A42!important}
+#id-compu #cerrar-id{background:#fff!important;color:#17171B!important}
+#id-compu #limpio{display:block;margin-top:10px;color:#2EA05A;font-weight:700}

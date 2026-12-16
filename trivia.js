@@ -82,6 +82,7 @@
     for (let n = 0; n < 90; n++) h += `<i style="left:${Math.random() * 100}%;--d:${(Math.random() * 3.5).toFixed(2)}s;--s:${(3.2 + Math.random() * 3).toFixed(2)}s;--r:${Math.round(Math.random() * 360)}deg;--w:${(.7 + Math.random() * .9).toFixed(2)}vh;background:${col[n % col.length]}"></i>`;
     el.innerHTML = h; document.body.appendChild(el); return el; }; })();
 
+  const PREMIOS = T.premios || 7;
   /* ── el reloj de cada pregunta ── */
   let clave = '', t0 = 0, entro = false;
   function arrancar(i, k) {
@@ -182,7 +183,7 @@
       <p class="tv-n">Juego · Control de Calidad</p>
       <h1 class="tv-tit">¿Cuánto sabés<br>de Calidad?</h1>
       <div class="tv-anio">2026</div>
-      <div class="tv-datos"><div><b>${N}</b><span>preguntas</span></div><div><b>${SEG} s</b><span>para responder</span></div><div><b>3</b><span>puestos en el podio</span></div></div></div>
+      <div class="tv-datos"><div><b>${N}</b><span>preguntas</span></div><div><b>${SEG} s</b><span>para responder</span></div><div><b>${PREMIOS}</b><span>premios</span></div></div></div>
       <div class="tv-der" aria-hidden="true">
         <div class="tv-tile t1"><img src="img/calidad.webp" alt=""><span>Respondé desde tu celular</span></div>
         <div class="tv-tile t2"><i>A</i><i>B</i><i class="ok">C</i></div>
@@ -222,7 +223,6 @@
   const miniQr = () => { const q = qrSvg(); return q ? `<div class="tv-miniqr" aria-hidden="true"><div>${q}</div><span>Sumate<br><small>${esc(urlCorta())}</small></span></div>` : ''; };
 
   /* EL RANKING */
-  const PREMIOS = T.premios || 7;
   const PREMIO = '<svg class="trofeo" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0zM7 5H4v1.5A3.5 3.5 0 0 0 7.5 10M17 5h3v1.5A3.5 3.5 0 0 1 16.5 10M12 12v4M8.5 20h7M9.5 16h5v4h-5z"/></svg>';
   function vistaRanking(hasta, fin) {
     const tab = tabla(hasta), top = tab.slice(0, PREMIOS), resto = tab.slice(PREMIOS), max = Math.max(1, top[0] ? top[0].puntos : 1);
@@ -279,7 +279,7 @@
       <div class="tv-cel-res ${j >= 0 && j < PREMIOS ? 'bien' : ''}"><b>${j >= 0 ? `Quedaste ${j + 1}°` : 'Gracias por jugar'}</b><span>${j >= 0 ? `${tab[j].puntos} puntos · ${tab[j].aciertos} de ${N} aciertos` : 'No llegaste a responder.'}</span></div>
       <div class="tv-rep" aria-label="Tus respuestas">${rep}</div>
       <ol class="tv-lista">${top.map((x, n) => `<li class="${x.id === m ? 'yo' : ''}">${medalla(n + 1)}<span class="nom">${esc(x.nombre)}</span><b>${x.puntos}</b></li>`).join('')}${j >= PREMIOS ? `<li class="yo">${medalla(j + 1)}<span class="nom">${esc(tab[j].nombre)}</span><b>${tab[j].puntos}</b></li>` : ''}</ol>
-      <p class="tv-msg">Mirá la pantalla grande: ya sigue la presentación.</p></div>`;
+      <p class="tv-msg">Mirá la pantalla grande: sigue la tabla final con los premios.</p></div>`;
   }
 
   /* ── el ciclo: se redibuja solo si cambió algo; el reloj se mueve aparte ── */
