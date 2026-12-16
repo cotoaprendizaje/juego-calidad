@@ -84,10 +84,20 @@
 
   const PREMIOS = T.premios || 7;
   /* ── el reloj de cada pregunta ── */
-  let clave = '', t0 = 0, entro = false;
+  let clave = '', t0 = 0, entro = false, apertura = 0, autoListo = true, autoEn = 0;
+  /* «respondieron todos»: tantas respuestas como personas conectadas (la pantalla grande, con sala en vivo) */
+  const completa = (q) => {
+    const r = respDe(q); if (conectados) { const ids = Object.keys(conectados); return ids.length > 0 && ids.every((id) => r[id]); }
+    const n = sala.personas || 0; return n > 0 && Object.keys(r).length >= n; };
+  function pasarSiCompleta() {
+    const { i, k } = M.actual(), q = abierta(i, k); if (PUBLICO || q == null || autoListo || !sala.vivo || !completa(q)) return;
+    autoListo = true; const ap = apertura;
+    setTimeout(() => { const a = M.actual(); if (ap === apertura && a.i === i && a.k === k) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', code: 'ArrowRight', bubbles: true })); }, 1500);
+  }
   function arrancar(i, k) {
     const c = i + '.' + k; if (c === clave) return; clave = c; entro = true;
     const q = abierta(i, k);
+    apertura++; autoListo = q == null || completa(q);   /* si ya estaba completa al abrirla (se volvió atrás), no pasa sola */
     /* en el celular, el reloj sobrevive a una recarga (misma pantalla), pero si la presentadora se fue a otra diapositiva y volvió, la pregunta se reabre con tiempo nuevo */
     const antes = leer('clave', ''); guardar('clave', c);
     if (q != null && PUBLICO) { const g = leer('t0', {}); if (!g[q] || (antes && antes !== c)) { g[q] = Date.now(); guardar('t0', g); } t0 = g[q]; } else t0 = Date.now();
@@ -190,7 +200,16 @@
         <div class="tv-tile t3"><u class="s2"></u><u class="s1"></u><u class="s3"></u></div></div>
       <div class="tv-cinta" aria-hidden="true"><div>${cinta}</div></div></div>`;
   }
-  function nombresConectados() { return Object.values(sala.nombres || {}).filter(Boolean).slice(-16); }
+  /* quiénes están conectados AHORA (la lista en vivo de Firebase): sala.nombres acumula a propósito, para que el ranking no pierda a quien se fue */
+  const SALA_ID = ((C.sala && C.sala.id) || C.archivo || 'presentacion').replace(/[^a-z0-9-]/gi, '-');
+  let conectados = null;
+  (function vigilar() {
+    if (!(C.sala && C.sala.firebase)) return;
+    try { firebase.app('puntos').database().ref('salas/' + SALA_ID + '/publico').on('value', (s) => {
+      const v = s.val() || {}; conectados = {}; Object.entries(v).forEach(([k, x]) => { conectados[k] = String((x && x.nombre) || '').slice(0, 24); }); sig = ''; });
+    } catch (e) { setTimeout(vigilar, 1000); }
+  })();
+  function nombresConectados() { return Object.values(conectados || sala.nombres || {}).filter(Boolean).slice(-16); }
   function vistaSumate() {
     const n = sala.personas || 0, qr = qrSvg();
     return `<div class="tv-g tv-sumate"><div class="tv-bg"><u class="g1"></u></div><div class="tv-izq">
@@ -251,6 +270,16 @@
       <ol class="tv-lista">${top.map((x, n) => `<li class="premio${x.id === m ? ' yo' : ''}">${medalla(n + 1)}<span class="nom">${esc(x.nombre)}</span><b>${x.puntos}</b></li>`).join('')}${j >= PREMIOS ? `<li class="yo">${medalla(j + 1)}<span class="nom">${esc(tab[j].nombre)}</span><b>${tab[j].puntos}</b></li>` : ''}</ol>
       <p class="tv-msg">${fin ? 'Gracias por jugar. Ya sigue la presentación.' : 'Mirá la pantalla grande. Sigue el juego.'}</p></div>`;
   }
+  /* ¿LISTOS? en el celular: lo mismo que la pantalla grande, sin el botón */
+  function vistaListoCel() {
+    const m = yo(); let nom = (m && sala.nombres && sala.nombres[m]) || ''; if (!nom) { try { nom = localStorage.getItem('puntos-nombre') || ''; } catch (e) { /* */ } }
+    const n = sala.personas || 0; chequear(nom);
+    return `<div class="tv-g tv-c tv-listo-cel"><p class="tv-n">Todo listo${nom ? ` · ${esc(nom)}` : ''}</p>
+      <h1 class="tv-q">¿Listos para jugar?</h1>
+      <ul class="tv-reglas"><li><b>${N}</b><span>preguntas</span></li><li><b>${SEG}s</b><span>para cada una</span></li><li><b>+</b><span>rápido, más puntos</span></li><li><b>${PREMIOS}</b><span>premios</span></li></ul>
+      ${diag ? `<p class="tv-aviso">⚠ ${esc(diag)}</p>` : ''}<p class="tv-ya"><i></i>¡Ya empieza! La primera pregunta aparece acá.</p>
+      <p class="tv-msg">${n} ${n === 1 ? 'persona conectada' : 'personas conectadas'}</p></div>`;
+  }
   /* ¿LISTOS? (entre el QR y la primera pregunta: el juego no arranca de golpe) */
   function vistaListo() {
     const n = sala.personas || 0;
@@ -297,7 +326,7 @@
     let h;
     if (t.tipo === 'portada') h = PUBLICO ? vistaEspera() : vistaPortada();
     else if (t.tipo === 'sumate') h = PUBLICO ? vistaEspera() : vistaSumate();
-    else if (t.tipo === 'listo') h = PUBLICO ? vistaEspera(true) : vistaListo();
+    else if (t.tipo === 'listo') h = PUBLICO ? vistaListoCel() : vistaListo();
     else if (t.tipo === 'pregunta') h = PUBLICO ? vistaCel(i, k, t.n, k >= 1) : vistaPregunta(i, k, t.n, k >= 1);
     else if (t.tipo === 'ranking') h = PUBLICO ? vistaRankingCel(t.hasta, t.fin) : vistaRanking(t.hasta, t.fin);
     else h = PUBLICO ? vistaPodioCel() : vistaPodio();
@@ -318,7 +347,7 @@
     raiz.classList.toggle('urge', r <= 5 && r > 0);
     const c = Math.ceil(r); if (!PUBLICO && c !== ultTick) { if (c <= 5 && c > 0 && ultTick > c) sonar.tick(); ultTick = c; }
   }
-  setInterval(() => { dibujar(); reloj0(); }, 120);
+  setInterval(() => { dibujar(); reloj0(); pasarSiCompleta(); }, 120);
   window.__tv = { tabla, respDe, yo, SEG, N };
   dibujar();
 })();

@@ -389,3 +389,14 @@ body.liviano .tv-podio>.tv-bg,body.liviano .tv-preg>.tv-bg,body.liviano .tv-rank
 #id-compu #limpiar:hover{background:#3A3A42!important}
 #id-compu #cerrar-id{background:#fff!important;color:#17171B!important}
 #id-compu #limpio{display:block;margin-top:10px;color:#2EA05A;font-weight:700}
+
+/* ¿Listos? en el celular */
+.tv-listo-cel{justify-content:center;text-align:center;min-height:100%;gap:18px}
+.tv-listo-cel .tv-n{justify-content:center}
+.tv-listo-cel .tv-q{font-size:clamp(30px,9vw,42px)}
+.tv-c .tv-reglas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tv-c .tv-reglas li{min-width:0;padding:14px 10px;border-radius:16px}
+.tv-c .tv-reglas b{font-size:30px}
+.tv-c .tv-reglas span{font-size:14px}
+.tv-ya{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--r);color:#fff;font-weight:700;font-size:17px;border-radius:16px;padding:14px 16px}
+.tv-ya i{width:10px;height:10px;border-radius:50%;background:#fff;animation:tvParpa 1s infinite;flex:none}
